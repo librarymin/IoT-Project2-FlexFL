@@ -1,6 +1,6 @@
 # 사물인터넷 Project 2 · FlexFL 통신량과 종료 비용
 
-[서베이 논문: A Comprehensive Survey on Communication-Efficient Federated Learning in Mobile Edge Environments (Jia et al., 2025)](https://doi.org/10.1109/COMST.2025.3535957) · [구현체 논문: Federated Learning for a Dynamic Edge](https://www.mdpi.com/1424-8220/25/12/3812) · [원본 저장소](https://github.com/leoalmPT/FlexFL) · [MDPI 실험 기준 커밋](https://github.com/leoalmPT/FlexFL/commit/b3eb87c0e089ffe43f6b419bb84e7136d63acc2c)
+[서베이 논문: A Comprehensive Survey on Communication-Efficient Federated Learning in Mobile Edge Environments](https://doi.org/10.1109/COMST.2025.3535957) · [구현체 논문: Federated Learning for a Dynamic Edge](https://www.mdpi.com/1424-8220/25/12/3812) · [원본 저장소](https://github.com/leoalmPT/FlexFL) · [MDPI 실험 기준 커밋](https://github.com/leoalmPT/FlexFL/commit/b3eb87c0e089ffe43f6b419bb84e7136d63acc2c)
 
 FlexFL의 비동기 연합학습에서 고정 목표까지 실제로 사용한 모델 업데이트와 종료 직전에 보내고 버린 업데이트를 구분했다. **WSL2 Ubuntu CPU 단일 PC**에서 Zenoh로 서버 1개와 워커 10개를 연결했다. 논문의 분산 환경과 장비·네트워크 구성이 다르므로, 결과는 이 단일 PC 조건을 대상으로 한다.
 
