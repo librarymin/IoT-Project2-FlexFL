@@ -1,3 +1,6 @@
+import hashlib
+import os
+from flexfl.update_codec import encode, decode
 from typing import Any, Callable, Generator
 
 from flexfl.builtins.CommABC import CommABC
@@ -19,6 +22,8 @@ class WorkerManager():
     ) -> None:
         self.c = c
         self.m = m
+        self.compress_updates = os.environ.get("FINAL_CODEC") == "1"
+        self.update_seq = 0
         self.worker_info = {}
         self.callbacks: dict[str, Callable[[int, Any], None]] = {}
         self.on_joining: Callable[[], None] = self.default_on_joining
@@ -63,7 +68,18 @@ class WorkerManager():
             return
         payload = {"type": type_, "data": payload}
         data = self.m.encode(payload)
+        if self.c.id != 0 and node_id == 0 and type_ == 1:
+            self.update_seq += 1
+            raw = data
+            if self.compress_updates:
+                data = encode(raw, 1)
+            self.c.send(node_id, data)
+            Logger.log("update_sent", seq=self.update_seq, app=len(data)+4, compressed=data is not raw, raw_app=len(raw)+4,
+                       digest=hashlib.sha256(raw).hexdigest())
+            return
         self.c.send(node_id, data)
+        if self.c.id == 0 and type_ == 0:
+            Logger.log("model_sent", app=len(data)+4)
 
 
     def _recv(self, type_: Any = None, return_on_disconnect: bool = False) -> tuple[int, Any]:
@@ -76,7 +92,12 @@ class WorkerManager():
             if return_on_disconnect:
                 return node_id, None
             return None
-        data = self.m.decode(data)
+        app_size = len(data)+4
+        raw = decode(data) if self.c.id == 0 and self.compress_updates else data
+        data = self.m.decode(raw)
+        if self.c.id == 0 and data["type"] == 1:
+            Logger.log("update_decoded", worker=node_id, app=app_size,
+                       digest=hashlib.sha256(raw).hexdigest())
         if not isinstance(data, dict) and "type" not in data:
             raise ValueError(f"Wrong data format: {data}")
         msg_type = data["type"]
@@ -110,6 +131,8 @@ class WorkerManager():
         for i in workers:
             if i in self.c.nodes:
                 self.c.send(i, data)
+                if self.c.id == 0 and type_ == 0:
+                    Logger.log("model_sent", app=len(data)+4)
 
 
     def recv_n(self, 
